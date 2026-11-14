@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import yfinance as yf
-from scipy.optimize import differential_evolution
+from scipy.optimize import differential_evolution, minimize
 
 TICKERS = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "JPM", "JNJ", "PG", "KO", "XOM", "WMT", "UNH", "GLD", "TLT", "VNQ"]
 START = "2019-01-01"
@@ -18,6 +18,7 @@ DE_MUTATION = (0.5, 1.0)
 DE_RECOMBINATION = 0.7
 DE_MAXITER = 1000
 DE_TOL = 1e-6
+SLSQP_FTOL = 1e-9
 SLSQP_MAXITER = 500
 
 
@@ -46,12 +47,22 @@ def negative_sharpe(weights: np.ndarray, mean_returns: np.ndarray, covariance: n
     return -sharpe_ratio(weights, mean_returns, covariance)
 
 
+def negative_sharpe_gradient(weights: np.ndarray, mean_returns: np.ndarray, covariance: np.ndarray) -> np.ndarray:
+    volatility = np.sqrt(weights @ covariance @ weights)
+    excess = weights @ mean_returns - RISK_FREE
+    return -(mean_returns / volatility - excess * (covariance @ weights) / volatility**3)
+
+
 def negative_sharpe_of_shares(shares: np.ndarray, mean_returns: np.ndarray, covariance: np.ndarray) -> float:
     return negative_sharpe(shares / shares.sum(), mean_returns, covariance)
 
 
 def equal_weights(size: int) -> np.ndarray:
     return np.full(size, 1 / size)
+
+
+def random_weights(size: int, seed: int) -> np.ndarray:
+    return np.random.default_rng(seed).dirichlet(np.ones(size))
 
 
 def run_evolutionary(mean_returns, covariance, seed, popsize=DE_POPSIZE, mutation=DE_MUTATION,
@@ -68,6 +79,25 @@ def run_evolutionary(mean_returns, covariance, seed, popsize=DE_POPSIZE, mutatio
         "history": history,
         "seconds": time.perf_counter() - started,
         "evaluations": result.nfev,
+    }
+
+
+def run_gradient(mean_returns, covariance, start_weights, ftol=SLSQP_FTOL) -> dict:
+    history = [sharpe_ratio(start_weights, mean_returns, covariance)]
+    started = time.perf_counter()
+    result = minimize(
+        negative_sharpe, start_weights, args=(mean_returns, covariance), jac=negative_sharpe_gradient,
+        method="SLSQP", bounds=[(0, 1)] * len(mean_returns),
+        constraints={"type": "eq", "fun": lambda weights: weights.sum() - 1},
+        options={"ftol": ftol, "maxiter": SLSQP_MAXITER},
+        callback=lambda weights: history.append(sharpe_ratio(weights, mean_returns, covariance)),
+    )
+    weights = np.clip(result.x, 0, None)
+    return {
+        "weights": weights / weights.sum(),
+        "history": history,
+        "seconds": time.perf_counter() - started,
+        "evaluations": result.nfev + result.njev,
     }
 
 
