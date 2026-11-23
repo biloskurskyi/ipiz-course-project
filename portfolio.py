@@ -66,12 +66,12 @@ def random_weights(size: int, seed: int) -> np.ndarray:
 
 
 def run_evolutionary(mean_returns, covariance, seed, popsize=DE_POPSIZE, mutation=DE_MUTATION,
-                     recombination=DE_RECOMBINATION, maxiter=DE_MAXITER) -> dict:
+                     recombination=DE_RECOMBINATION, maxiter=DE_MAXITER, tol=DE_TOL) -> dict:
     history = []
     started = time.perf_counter()
     result = differential_evolution(
         negative_sharpe_of_shares, bounds=[(0, 1)] * len(mean_returns), args=(mean_returns, covariance),
-        popsize=popsize, mutation=mutation, recombination=recombination, maxiter=maxiter, tol=DE_TOL,
+        popsize=popsize, mutation=mutation, recombination=recombination, maxiter=maxiter, tol=tol,
         polish=False, rng=seed, callback=lambda intermediate_result: history.append(-intermediate_result.fun),
     )
     return {

@@ -20,6 +20,7 @@ POPSIZE_GRID = [5, 10, 15, 30, 50]
 MUTATION_GRID = [0.3, 0.5, 0.8, 1.2, (0.5, 1.0)]
 RECOMBINATION_GRID = [0.1, 0.3, 0.7, 0.9]
 MAXITER_GRID = [10, 30, 100, 300, 1000]
+TOL_GRID = [1e-2, 1e-4, 1e-6]
 FTOL_GRID = [1e-2, 1e-4, 1e-6, 1e-9]
 METHOD_NAMES = {"equal": "Рівні частки", "evolutionary": "Еволюційний (DE)", "gradient": "Градієнтний (SLSQP)"}
 
@@ -220,6 +221,7 @@ def main() -> None:
         "DE: mutation": de_sweep(mean_returns, covariance, "mutation", MUTATION_GRID),
         "DE: recombination": de_sweep(mean_returns, covariance, "recombination", RECOMBINATION_GRID),
         "DE: maxiter": de_sweep(mean_returns, covariance, "maxiter", MAXITER_GRID),
+        "DE: tol": de_sweep(mean_returns, covariance, "tol", TOL_GRID),
         "SLSQP: ftol": ftol_sweep(mean_returns, covariance),
     }
     save_table(pd.concat(list(sweeps.values())[:-1], ignore_index=True), "sensitivity_de", "g")
