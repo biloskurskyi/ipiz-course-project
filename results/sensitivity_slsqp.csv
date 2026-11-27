@@ -1,0 +1,5 @@
+,parameter,value,sharpe_mean,sharpe_std,evaluations_mean,iterations_mean
+0,ftol,0.01,1.485739,0.002757,14.6,5.4
+1,ftol,0.0001,1.490584,1.4e-05,23.2,8.6
+2,ftol,1e-06,1.490597,0.0,27.6,10.8
+3,ftol,1e-09,1.490597,0.0,32.8,13.2

@@ -1,0 +1,46 @@
+{
+  "train_days": 1257,
+  "test_days": 502,
+  "train_period": [
+    "2019-01-03",
+    "2023-12-29"
+  ],
+  "test_period": [
+    "2024-01-02",
+    "2025-12-31"
+  ],
+  "machine": {
+    "platform": "macOS-15.7.9-arm64-arm-64bit",
+    "processor": "arm",
+    "python": "3.12.13"
+  },
+  "comparison": {
+    "Рівні частки": {
+      "train_sharpe": 1.142234,
+      "test_return_pct": 25.004938,
+      "test_volatility_pct": 11.503374,
+      "test_sharpe": 1.998102,
+      "test_max_drawdown_pct": -12.692053,
+      "test_growth": 1.559858,
+      "evaluations": 0.0
+    },
+    "Еволюційний (DE)": {
+      "train_sharpe": 1.490595,
+      "test_return_pct": 48.222551,
+      "test_volatility_pct": 16.257043,
+      "test_sharpe": 2.50317,
+      "test_max_drawdown_pct": -12.850321,
+      "test_growth": 2.190141,
+      "evaluations": 93150.0
+    },
+    "Градієнтний (SLSQP)": {
+      "train_sharpe": 1.490597,
+      "test_return_pct": 48.180932,
+      "test_volatility_pct": 16.248722,
+      "test_sharpe": 2.502639,
+      "test_max_drawdown_pct": -12.83353,
+      "test_growth": 2.188916,
+      "evaluations": 37.0
+    }
+  }
+}
